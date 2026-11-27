@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf %}
+{% block title %}Tests & marks{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Teacher · Academics</div>
+  <h1>Tests &amp; marks</h1>
+  <p>Create tests, enter subject-wise marks and keep a permanent history.</p>
+  <div class="head-actions">
+    {% if classes %}<a class="btn btn-sm" href="{{ url_for('teacher_exam_new') }}">{{ icon('plus') }} New test</a>{% endif %}
+  </div>
+</div>
+
+{% if classes %}
+<div class="class-chips mb-3">
+  {% for c in classes %}<span class="chip">{{ c }}</span>{% endfor %}
+</div>
+
+{% for row in rows %}
+{% set exam = row.exam %}
+<section class="card tight">
+  <div class="between">
+    <div class="grow">
+      <div class="wrap" style="gap:6px">
+        <span class="badge badge-orange">{{ exam.class_name }}</span>
+        <span class="tiny muted">{{ exam.day|dmy }}</span>
+      </div>
+      <h2 style="font-size:14px;margin-top:5px">{{ exam.title }}</h2>
+      <p class="small muted">{{ exam.subject }} · Total {{ exam.total }} marks</p>
+    </div>
+    <div class="right">
+      <div class="badge {{ 'badge-green' if row.entered >= row.students and row.students else 'badge-gold' }}">{{ row.entered }}/{{ row.students }}</div>
+      <div class="tiny muted mt-2">entered</div>
+    </div>
+  </div>
+  <div class="btn-row mt-2">
+    <a class="btn btn-sm" href="{{ url_for('teacher_exam', exam_id=exam.id) }}">{{ icon('chart') }} Enter marks</a>
+    {% if exam.teacher_id == current_user.id %}
+    <form method="post" action="{{ url_for('teacher_exam_delete', exam_id=exam.id) }}" data-confirm="Delete {{ exam.title }} and all its marks?">
+      {{ csrf() }}
+      <button class="btn btn-sm btn-danger" type="submit">{{ icon('trash') }}</button>
+    </form>
+    {% endif %}
+  </div>
+</section>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="e-ic">{{ icon('chart') }}</div>
+    <b>No tests yet</b>
+    Create a test for one of your classes to start entering marks.
+  </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="card"><div class="empty"><div class="e-ic">{{ icon('chart') }}</div><b>No classes assigned</b>The Admin must assign a class before you can create tests.</div></div>
+{% endif %}
+{% endblock %}

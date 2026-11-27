@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">{{ role_title }}</div>
+  <h1>Announcements</h1>
+  <p>Notices from the school office and your teachers.</p>
+</div>
+
+{% for notice in rows %}
+<article class="notice {{ 'high' if notice.priority == 'high' }}">
+  <div class="meta">
+    <span>
+      {% if notice.id not in seen %}<span class="badge badge-orange">New</span>{% endif %}
+      {{ notice.created_at|dmy }}
+    </span>
+    {% if notice.priority == 'high' %}<span class="badge badge-gold">Important</span>{% endif %}
+  </div>
+  <h3>{{ notice.title }}</h3>
+  <p class="mt-2">{{ notice.body }}</p>
+</article>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="e-ic">{{ icon('bell') }}</div>
+    <b>No announcements</b>
+    School notices will appear here.
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

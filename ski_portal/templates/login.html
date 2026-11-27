@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<header class="auth-top">
+  <img src="{{ url_for('static', filename='img/logo.png') }}" alt="{{ school }} logo">
+  <h1>{{ school }}</h1>
+  <p>School management ecosystem · Play to Class 12</p>
+</header>
+
+<div class="auth-body">
+  <div class="auth-card">
+    <h2>Sign in to your portal</h2>
+    <p class="sub">One secure door for Admin, Teachers and Students.</p>
+
+    {% if error %}
+    <div class="auth-alert" role="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" autocomplete="off" novalidate>
+      {{ form.hidden_tag() }}
+      <div class="field">
+        <label for="uid">School ID</label>
+        <input class="input" id="uid" name="uid" type="text" inputmode="text" autocapitalize="characters"
+               autocomplete="username" spellcheck="false" maxlength="30" required data-uid
+               placeholder="Enter your school ID" value="{{ form.uid.data or '' }}">
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw-wrap">
+          <input class="input" id="password" name="password" type="password" autocomplete="current-password"
+                 maxlength="128" required placeholder="Password issued by the school">
+          <button class="pw-toggle" type="button" data-pw-toggle="password" aria-label="Show password">Show</button>
+        </div>
+      </div>
+      <button class="btn btn-block" type="submit">Sign in</button>
+    </form>
+
+    <div class="auth-hint" role="note">
+      <b>Forgot your password, or it says it is incorrect?</b><br>
+      Please contact the <b>Admin</b> (school office). The Admin can tell you your old password or reset it for you.
+    </div>
+  </div>
+  <div class="auth-foot">© {{ today.year }} {{ school }} · Secure school portal</div>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf %}
+{% block title %}New test{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ url_for('teacher_exams') }}">{{ icon('back') }} Tests &amp; marks</a>
+<div class="page-head">
+  <div class="eyebrow">Teacher · New test</div>
+  <h1>Create a test</h1>
+  <p>Marks entered against a test automatically update each student's progress chart.</p>
+</div>
+
+<section class="card">
+  <form method="post" data-once>
+    {{ csrf() }}
+    <div class="field">
+      <label for="class_name">Class</label>
+      <select class="select" id="class_name" name="class_name" required>
+        {% for c in classes %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="title">Test title</label>
+      <input class="input" id="title" name="title" maxlength="120" required placeholder="e.g. Mathematics Unit Test">
+    </div>
+    <div class="field">
+      <label for="subject">Subject</label>
+      <input class="input" id="subject" name="subject" maxlength="60" required list="subjects" placeholder="e.g. Mathematics">
+      <datalist id="subjects">
+        <option value="English"><option value="Urdu"><option value="Mathematics"><option value="Science">
+        <option value="Islamiyat"><option value="Social Studies"><option value="Computer">
+        <option value="Physics"><option value="Chemistry"><option value="Biology">
+        <option value="Phonics"><option value="Drawing">
+      </datalist>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label for="day">Date</label>
+        <input class="input" id="day" name="day" type="date" value="{{ today.isoformat() }}" required>
+      </div>
+      <div class="field">
+        <label for="total">Total marks</label>
+        <input class="input" id="total" name="total" type="number" min="1" max="1000" value="100" required>
+      </div>
+    </div>
+    <button class="btn btn-block" type="submit">{{ icon('plus') }} Create test</button>
+  </form>
+</section>
+{% endblock %}

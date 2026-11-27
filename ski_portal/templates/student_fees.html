@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, money %}
+{% block title %}My fees{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Student · Finance</div>
+  <h1>My fees</h1>
+  <p>Your fee account as recorded by the school office.</p>
+</div>
+
+<div class="grid2">
+  <div class="stat"><div class="stat-label">Monthly fee</div><div class="stat-value" style="font-size:17px">{{ money(current_user.fee) }}</div></div>
+  <div class="stat"><div class="stat-label">Other charges</div><div class="stat-value" style="font-size:17px">{{ money(current_user.charges) }}</div></div>
+  <div class="stat"><div class="stat-label">Paid</div><div class="stat-value" style="font-size:17px;color:var(--ok)">{{ money(current_user.paid) }}</div></div>
+  <div class="stat orange"><div class="stat-label">Pending</div><div class="stat-value" style="font-size:17px">{{ money(pending) }}</div></div>
+</div>
+
+<section class="card mt-4">
+  <div class="card-head"><h2>Balance</h2><span class="badge {{ 'badge-green' if not pending else 'badge-red' }}">{{ 'Fully paid' if not pending else money(pending) ~ ' due' }}</span></div>
+  <div class="detail-list">
+    <div class="dl-row"><span class="k">Total payable</span><span class="v">{{ money(due) }}</span></div>
+    <div class="dl-row"><span class="k">Total paid</span><span class="v">{{ money(current_user.paid) }}</span></div>
+    <div class="dl-row"><span class="k">Outstanding</span><span class="v {{ 'neg' if pending else 'pos' }}">{{ money(pending) }}</span></div>
+  </div>
+  <p class="tiny muted mt-3">Payments are recorded by the school office. Please contact the Admin if a payment is missing.</p>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Payment history</h2><span class="hint">{{ payments|length }}</span></div>
+  <div class="rows">
+    {% for p in payments %}
+    <div class="rowitem">
+      <div class="grow"><div class="title">{{ money(p.amount) }}</div><div class="sub">{{ p.note or 'Fee payment' }}</div></div>
+      <span class="tiny muted">{{ p.paid_on|dmy }}</span>
+    </div>
+    {% else %}
+    <div class="empty"><div class="e-ic">{{ icon('wallet') }}</div><b>No payments recorded</b>Payments will appear here once the office records them.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

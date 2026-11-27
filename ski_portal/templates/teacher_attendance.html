@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf, avatar %}
+{% block title %}Attendance{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Teacher · Attendance</div>
+  <h1>Take attendance</h1>
+  <p>Pick a class from the dropdown, choose the date, then tap <b>P / A</b> to set each student before saving.</p>
+</div>
+
+<form method="get" class="card tight" id="class-picker">
+  <div class="att-toolbar">
+    <div class="field">
+      <label for="class_name">Class</label>
+      <select class="select" id="class_name" name="class_name" data-autosubmit>
+        <option value="" {{ 'selected' if not selected_class }} disabled>Select a class…</option>
+        {% for c in classes %}<option value="{{ c }}" {{ 'selected' if c == selected_class }}>{{ c }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="day">Date</label>
+      <input class="input" id="day" name="day" type="date" value="{{ day.isoformat() }}" max="{{ today.isoformat() }}" data-autosubmit>
+    </div>
+    <noscript><button class="btn" type="submit">{{ icon('search') }}</button></noscript>
+  </div>
+</form>
+
+{% if not selected_class %}
+<div class="card"><div class="empty"><div class="e-ic">{{ icon('calendar') }}</div><b>Choose a class</b>Open the dropdown above and pick a class: its saved students appear here so you can mark Present or Absent.</div></div>
+{% else %}
+<section class="card">
+  <div class="card-head">
+    <h2>{{ selected_class }} · {{ day|dmy('%A, %d %b') }}</h2>
+    <a class="card-link" href="{{ url_for('teacher_attendance_history', class_name=selected_class) }}">History</a>
+  </div>
+
+  <div class="att-summary">
+    <span class="pill">Marked: {{ marked_count }} / {{ students|length }}</span>
+    <span class="pill" style="color:var(--ok)">P: <b data-present-count>{{ day_present }}</b></span>
+    <span class="pill" style="color:var(--danger)">A: <b data-absent-count>{{ day_absent }}</b></span>
+  </div>
+
+  {% if att %}
+  <p class="tiny muted mb-2">{{ day.strftime('%B %Y') }} so far (to {{ day.strftime('%d %b') }}): <b>{{ att.pct }}%</b> of school days present ({{ att.present }} present marks). Starts again at 0% every new month.</p>
+  {% endif %}
+
+  <form method="post" data-once>
+    {{ csrf() }}
+    <input type="hidden" name="class_name" value="{{ selected_class }}">
+    <input type="hidden" name="day" value="{{ day.isoformat() }}">
+    {% for student in students %}
+    {% set current = existing.get(student.id, 'present') %}
+    <div class="att-row">
+      {{ avatar(student) }}
+      <div class="grow">
+        <div class="a-name">{{ student.full_name }}</div>
+        <div class="a-sub">{{ student.uid }}{% if student.roll_no %} · Roll {{ student.roll_no }}{% endif %}</div>
+      </div>
+      <button class="att-toggle" type="button" data-status="{{ current }}"
+              aria-pressed="{{ 'true' if current == 'present' else 'false' }}"
+              aria-label="{{ 'Present' if current == 'present' else 'Absent' }} — tap to change">
+        <input type="hidden" name="status_{{ student.id }}" value="{{ current }}">
+        <span class="pa p">P</span>
+        <span class="pa a">A</span>
+      </button>
+    </div>
+    {% else %}
+    <div class="empty"><b>No students in {{ selected_class }}</b>The Admin has not added any students to this class yet.</div>
+    {% endfor %}
+
+    {% if students %}
+    <div class="sticky-save">
+      <button class="btn" type="submit">{{ icon('check') }} Save attendance</button>
+      <p class="tiny muted center mt-2" style="margin-bottom:0">Existing records for this date are updated, not duplicated.</p>
+    </div>
+    {% endif %}
+  </form>
+</section>
+{% endif %}
+{% endblock %}

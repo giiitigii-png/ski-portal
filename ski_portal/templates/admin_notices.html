@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf %}
+{% block title %}Announcements{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Admin · Communication</div>
+  <h1>Announcements</h1>
+  <p>Broadcast a notice to the whole school, a class, all teachers or one person.</p>
+</div>
+
+<section class="card">
+  <form method="post">
+    {{ csrf() }}
+    <div class="field">
+      <label for="audience">Audience</label>
+      <select class="select" id="audience" name="audience">
+        <option value="all">Everyone</option>
+        <option value="teachers">All teachers</option>
+        <option value="class">A specific class</option>
+        <option value="user">One student or teacher</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="target">Class name or user ID (if needed)</label>
+      <input class="input" id="target" name="target" list="targets" maxlength="30" placeholder="e.g. Class 5 or SKI-S-9001" autocomplete="off">
+      <datalist id="targets">
+        {% for c in class_options %}<option value="{{ c }}">{% endfor %}
+        {% for person in recipients %}<option value="{{ person.uid }}">{{ person.full_name }} · {{ person.role }}</option>{% endfor %}
+      </datalist>
+    </div>
+    <div class="field">
+      <label for="title">Title</label>
+      <input class="input" id="title" name="title" maxlength="150" required placeholder="Short headline">
+    </div>
+    <div class="field">
+      <label for="body">Message</label>
+      <textarea class="textarea" id="body" name="body" rows="4" maxlength="2000" required placeholder="Write the announcement…"></textarea>
+    </div>
+    <label class="checkline mb-3"><input type="checkbox" name="high"> Mark as important</label>
+    <button class="btn btn-block" type="submit">{{ icon('bell') }} Send announcement</button>
+  </form>
+</section>
+
+<div class="card-head" style="padding:0 2px"><h2>Sent announcements</h2><span class="hint">{{ rows|length }}</span></div>
+{% for notice in rows %}
+<article class="notice {{ 'high' if notice.priority == 'high' }}">
+  <div class="meta">
+    <span>To: {{ {'all':'Everyone','teachers':'All teachers'}.get(notice.audience, (notice.audience|capitalize ~ ' · ' ~ (notice.target or ''))) }}</span>
+    <span>{{ notice.created_at|dt }}</span>
+  </div>
+  <div class="between">
+    <h3>{{ notice.title }}{% if notice.priority == 'high' %} <span class="badge badge-orange">Important</span>{% endif %}</h3>
+    <form method="post" action="{{ url_for('admin_notice_delete', notice_id=notice.id) }}" data-confirm="Delete this announcement for everyone?">
+      {{ csrf() }}
+      <button class="btn btn-sm btn-danger" type="submit" aria-label="Delete announcement">{{ icon('trash') }}</button>
+    </form>
+  </div>
+  <p class="mt-2">{{ notice.body }}</p>
+</article>
+{% else %}
+<div class="card"><div class="empty"><div class="e-ic">{{ icon('bell') }}</div><b>No announcements yet</b>Send the first notice using the form above.</div></div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}My classes{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Teacher · Classes</div>
+  <h1>My classes</h1>
+  <p>Attendance, marks and diary access is limited to these classes.</p>
+</div>
+
+{% for c in classes %}
+<section class="card">
+  <div class="between">
+    <div>
+      <h2 style="font-size:17px">{{ c.name }}</h2>
+      <p class="small muted">{{ c.count }} student{{ '' if c.count == 1 else 's' }} · {{ c.pct }}% attendance this month</p>
+    </div>
+    <span class="badge badge-orange">{{ c.pct }}%</span>
+  </div>
+  <div class="meter mt-2"><span style="width: {{ c.pct }}%"></span></div>
+  <div class="btn-row mt-3">
+    <a class="btn btn-sm" href="{{ url_for('teacher_attendance', class_name=c.name) }}">{{ icon('calendar') }} Attendance</a>
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('teacher_students', class_name=c.name) }}">{{ icon('users') }} Students</a>
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('teacher_exams') }}">{{ icon('chart') }} Marks</a>
+  </div>
+</section>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="e-ic">{{ icon('users') }}</div>
+    <b>No classes assigned</b>
+    The Admin assigns classes when creating your account. Ask the school office for access.
+  </div>
+</div>
+{% endfor %}
+{% endblock %}

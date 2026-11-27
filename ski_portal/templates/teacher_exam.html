@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf %}
+{% block title %}{{ exam.title }}{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ url_for('teacher_exams') }}">{{ icon('back') }} Tests &amp; marks</a>
+<div class="page-head">
+  <div class="eyebrow">{{ exam.class_name }} · {{ exam.subject }}</div>
+  <h1>{{ exam.title }}</h1>
+  <p>{{ exam.day|dmy('%A, %d %b %Y') }} · Total {{ exam.total }} marks</p>
+</div>
+
+<div class="grid3 mb-3">
+  <div class="stat"><div class="stat-label">Entered</div><div class="stat-value" style="font-size:16px">{{ stats.entered }}<span class="muted" style="font-size:10px">/{{ students|length }}</span></div></div>
+  <div class="stat"><div class="stat-label">Average</div><div class="stat-value" style="font-size:16px">{{ stats.average }}</div></div>
+  <div class="stat"><div class="stat-label">Highest</div><div class="stat-value" style="font-size:16px">{{ stats.highest }}</div></div>
+</div>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Enter marks</h2>
+    <span class="hint">out of {{ exam.total }}</span>
+  </div>
+  <form method="post" enctype="multipart/form-data" data-once>
+    {{ csrf() }}
+    {% for student in students %}
+    {% set mark = marks.get(student.id) %}
+    <div class="marks-row">
+      <div class="m-name">{{ student.full_name }}<small>{{ student.uid }}</small></div>
+      <input type="number" name="marks_{{ student.id }}" min="0" max="{{ exam.total }}" step="0.5"
+             value="{{ mark.marks|int if mark and mark.marks is not none else '' }}" placeholder="—"
+             aria-label="Marks for {{ student.full_name }}">
+      <span class="of">/ {{ exam.total }}</span>
+      <input class="remarks" type="text" name="remarks_{{ student.id }}" maxlength="255"
+             value="{{ mark.remarks or '' if mark else '' }}" placeholder="Remarks" aria-label="Remarks for {{ student.full_name }}">
+    </div>
+    {% else %}
+    <div class="empty"><b>No students</b>There are no students in {{ exam.class_name }}.</div>
+    {% endfor %}
+
+    {% if students %}
+    <details class="section mt-3">
+      <summary>Upload marks from CSV (optional)</summary>
+      <div class="section-body">
+        <div class="field">
+          <label for="marks_file">CSV file</label>
+          <input type="file" id="marks_file" name="marks_file" accept=".csv,text/csv">
+          <div class="form-note">Columns: <span class="mono">uid,marks,remarks</span>. Students must belong to {{ exam.class_name }}. Values above {{ exam.total }} are skipped.</div>
+        </div>
+      </div>
+    </details>
+    <div class="sticky-save">
+      <button class="btn" type="submit">{{ icon('check') }} Save all marks</button>
+    </div>
+    {% endif %}
+  </form>
+</section>
+{% endblock %}

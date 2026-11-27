@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar %}
+{% block title %}Student lookup{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Admin · Lookup</div>
+  <h1>Student lookup</h1>
+  <p>Type a student's name (or ID) to open their full attendance history and fee details.</p>
+</div>
+<form class="searchbar" method="get" action="{{ url_for('admin_lookup') }}">
+  <input class="input" type="search" name="q" value="{{ q }}" placeholder="Student name or ID" maxlength="50" autofocus aria-label="Student name">
+  <button class="btn" type="submit">{{ icon('search') }}</button>
+</form>
+{% if q %}
+<section class="card mt-3">
+  <div class="rows">
+    {% for s in results %}
+    <a class="rowitem list-link" href="{{ url_for('admin_lookup_student', uid=s.id) }}">
+      {{ avatar(s) }}
+      <div class="grow"><div class="title">{{ s.full_name }}</div><div class="sub">{{ s.uid }} · {{ s.class_name }}{% if s.roll_no %} · Roll {{ s.roll_no }}{% endif %}</div></div>
+      {{ icon('chevron', 'chev') }}
+    </a>
+    {% else %}
+    <div class="empty"><b>No student found</b>Check the spelling or try the student's ID.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar, donut, bars %}
+{% block title %}{{ student.full_name }}{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ url_for('teacher_students', class_name=student.class_name) }}">{{ icon('back') }} {{ student.class_name }}</a>
+
+<div class="role-hero">
+  {{ avatar(student, 'xl') }}
+  <div class="who grow">
+    <b>{{ student.full_name }}</b>
+    <small>{{ student.uid }}{% if student.roll_no %} · Roll {{ student.roll_no }}{% endif %} · {{ student.class_name }}</small>
+    <span class="pill"><span class="dot"></span>Student</span>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Attendance · {{ att.label }}</h2><span class="badge badge-orange">{{ att.pct }}%</span></div>
+  <div class="donut-wrap">
+    {{ donut(att) }}
+    <div class="legend">
+      <span><i class="present"></i> Present {{ att.present }}</span>
+      <span><i class="absent"></i> Absent {{ att.absent }}</span>
+      <span class="muted">{{ att.total }} days recorded</span>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Subject progress</h2><span class="hint">{{ progress|length }} subjects</span></div>
+  {{ bars(progress, 'No marks entered yet.') }}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Recent test marks</h2><a class="card-link" href="{{ url_for('teacher_exams') }}">Enter marks</a></div>
+  <div class="rows">
+    {% for mark in marks %}
+    <div class="rowitem">
+      <div class="grow">
+        <div class="title">{{ mark.exam.subject }} · {{ mark.exam.title }}</div>
+        <div class="sub">{{ mark.exam.day|dmy }} · Total {{ mark.exam.total }}</div>
+      </div>
+      <span class="badge badge-orange">{{ mark.marks|int }}/{{ mark.exam.total }}</span>
+    </div>
+    {% else %}
+    <div class="empty">No marks recorded for this student.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Diary &amp; messages</h2><a class="card-link" href="{{ url_for('teacher_diary') }}">Send</a></div>
+  <div class="rows">
+    {% for entry in diary %}
+    <div class="rowitem">
+      <div class="grow"><div class="title">{{ entry.title }}</div><div class="sub">{{ entry.kind|capitalize }} · {{ entry.created_at|dmy }}</div></div>
+    </div>
+    {% else %}
+    <div class="empty">No diary entries for this student.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar, money %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Admin portal</div>
+  <h1>Good day, {{ current_user.greeting_name }}</h1>
+  <p>{{ today.strftime('%A, %d %B %Y') }} · {{ school }}</p>
+  <div class="head-actions">
+    <a class="btn btn-sm" href="{{ url_for('admin_user_new', role='student') }}">{{ icon('plus') }} Student</a>
+    {% if current_user.is_main_admin %}<a class="btn btn-sm btn-ghost" href="{{ url_for('admin_user_new', role='teacher') }}">{{ icon('plus') }} Teacher</a>
+    <a class="btn btn-sm btn-soft" href="{{ url_for('admin_website') }}">{{ icon('globe') }} My Website</a>{% endif %}
+  </div>
+</div>
+
+<div class="grid2">
+  <a class="stat orange" href="{{ url_for('admin_students') }}">
+    <div class="stat-label">Students</div>
+    <div><div class="stat-value">{{ student_count }}</div><div class="stat-sub">View all students</div></div>
+  </a>
+  {% if current_user.is_main_admin %}<a class="stat gold" href="{{ url_for('admin_teachers') }}">
+    <div class="stat-label">Teachers</div>
+    <div><div class="stat-value">{{ teacher_count }}</div><div class="stat-sub">View all teachers</div></div>
+  </a>{% endif %}
+  <a class="stat" href="{{ url_for('admin_fees') }}">
+    <div class="stat-label">Student fees pending</div>
+    <div><div class="stat-value" style="font-size:19px">{{ money(fee_pending) }}</div><div class="stat-sub">Fee ledger</div></div>
+  </a>
+  {% if current_user.is_main_admin %}<a class="stat" href="{{ url_for('admin_salaries') }}">
+    <div class="stat-label">Salaries pending</div>
+    <div><div class="stat-value" style="font-size:19px">{{ money(salary_pending) }}</div><div class="stat-sub">This month</div></div>
+  </a>{% endif %}
+</div>
+
+<section class="card mt-4">
+  <div class="card-head">
+    <h2>Today's attendance</h2>
+    <a class="card-link" href="{{ url_for('admin_students') }}">Students</a>
+  </div>
+  <div class="progress-top">
+    <div>
+      <div class="big">{{ present_today }}<span class="muted" style="font-size:13px"> / {{ marked_today }} marked</span></div>
+      <div class="small muted">{{ expected_today }} students enrolled</div>
+    </div>
+    <span class="badge badge-orange">{{ (present_today / marked_today * 100)|round|int if marked_today else 0 }}% present</span>
+  </div>
+  <div class="meter"><span style="width: {{ (present_today / marked_today * 100) if marked_today else 0 }}%"></span></div>
+  <p class="tiny muted mt-2">Attendance is taken by class teachers. Use Student lookup to inspect any student's record.</p>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Quick actions</h2></div>
+  <div class="btn-row">
+    <a class="btn btn-soft btn-sm" href="{{ url_for('admin_lookup') }}">{{ icon('search') }} Student lookup</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_teacher_attendance') }}">{{ icon('calendar') }} Teacher attendance</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_fees') }}">{{ icon('wallet') }} Fee ledger</a>
+    {% if current_user.is_main_admin %}
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_notices') }}">{{ icon('bell') }} Announcement</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_class_fees') }}">{{ icon('tag') }} Class fees</a>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_admins') }}">{{ icon('lock') }} Admins</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recently added</h2>
+    <a class="card-link" href="{{ url_for('admin_students') }}">All students</a>
+  </div>
+  <div class="rows">
+    {% for student in recent_students %}
+    <a class="rowitem list-link" href="{{ url_for('admin_user', uid=student.id) }}">
+      {{ avatar(student) }}
+      <div class="grow">
+        <div class="title">{{ student.full_name }}</div>
+        <div class="sub">{{ student.uid }} · {{ student.class_name }}</div>
+      </div>
+      {{ icon('chevron', 'chev') }}
+    </a>
+    {% else %}
+    <div class="empty">
+      <b>No students yet</b>
+      Add a student and the generated ID will appear here.
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+{% if current_user.is_main_admin %}
+<section class="card">
+  <div class="card-head">
+    <h2>Latest announcements</h2>
+    <a class="card-link" href="{{ url_for('admin_notices') }}">New</a>
+  </div>
+  <div class="rows">
+    {% for notice in notices %}
+    <div class="rowitem">
+      <div class="grow">
+        <div class="title">{{ notice.title }}</div>
+        <div class="sub">To: {{ {'all':'Everyone','teachers':'Teachers'}.get(notice.audience, notice.target or notice.audience) }}</div>
+      </div>
+      <span class="tiny muted">{{ notice.created_at|dmy('%d %b') }}</span>
+    </div>
+    {% else %}
+    <div class="empty">No announcements sent yet.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

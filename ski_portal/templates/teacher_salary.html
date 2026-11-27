@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, money, status_badge %}
+{% block title %}My salary{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Teacher · Payroll</div>
+  <h1>My salary</h1>
+  <p>Monthly salary status as updated by the school office.</p>
+</div>
+
+{% if current %}
+<section class="card accent">
+  <div class="between">
+    <div>
+      <div class="tiny" style="text-transform:uppercase;letter-spacing:.08em;color:#8a5b47;font-weight:700">This month · {{ current.label }}</div>
+      <div class="big mt-2" style="font-size:26px;font-weight:800">{{ money(current.amount) }}</div>
+    </div>
+    {{ status_badge(current.status) }}
+  </div>
+  {% if current.status == 'paid' %}
+  <p class="small mt-2" style="color:#075c46">Salary paid{% if current.paid_on %} on {{ current.paid_on|dmy }}{% endif %}.</p>
+  {% else %}
+  <p class="small mt-2" style="color:#7a5900">Payment is pending. The Admin updates this once salary is released.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<div class="grid2 mb-3">
+  <div class="stat"><div class="stat-label">Paid this year</div><div class="stat-value" style="font-size:16px">{{ money(paid_year) }}</div></div>
+  <div class="stat"><div class="stat-label">Months pending</div><div class="stat-value" style="font-size:16px">{{ pending_count }}</div></div>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Salary history</h2><span class="hint">Last 12 months</span></div>
+  <div class="rows">
+    {% for row in rows %}
+    <div class="rowitem">
+      <div class="grow">
+        <div class="title">{{ row.label }}</div>
+        <div class="sub">{{ money(row.amount) }}{% if row.paid_on %} · paid {{ row.paid_on|dmy }}{% endif %}</div>
+      </div>
+      {{ status_badge(row.status) }}
+    </div>
+    {% endfor %}
+  </div>
+  <p class="tiny muted mt-3">Only the Admin can mark a month paid or change the salary amount.</p>
+</section>
+{% endblock %}

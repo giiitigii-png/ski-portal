@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar, money, status_badge %}
+{% block title %}{{ s.full_name }}{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ url_for('admin_lookup') }}">{{ icon('back') }} Student lookup</a>
+<div class="page-head">
+  <div class="eyebrow">Student record</div>
+  <h1>{{ s.full_name }}</h1>
+  <p>{{ s.uid }} · {{ s.class_name }}{% if s.roll_no %} · Roll {{ s.roll_no }}{% endif %}</p>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Fees</h2><span class="badge {{ 'badge-orange' if s.pending else 'badge-gold' }}">{{ 'Pending' if s.pending else 'Cleared' }}</span></div>
+  <div class="kv">
+    <div><dt>Monthly fee</dt><dd>{{ money(s.fee) }}</dd></div>
+    <div><dt>Extra charges</dt><dd>{{ money(s.charges) }}</dd></div>
+    <div><dt>Paid</dt><dd>{{ money(s.paid) }}</dd></div>
+    <div><dt>Pending</dt><dd class="{{ 'neg' if s.pending else 'pos' }}">{{ money(s.pending) }}</dd></div>
+  </div>
+  <h3 class="mt-3" style="font-size:14px">Payment history</h3>
+  <div class="rows">
+    {% for p in payments %}
+    <div class="rowitem"><div class="grow"><div class="title">{{ money(p.amount) }}</div><div class="sub">{{ p.note or 'Payment' }}</div></div><span class="tiny muted">{{ p.paid_on|dmy }}</span></div>
+    {% else %}<div class="empty">No payments recorded yet.</div>{% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Attendance · {{ year }}</h2></div>
+  <div class="class-chips mb-3">
+    {% for y in years %}<a class="chip {{ 'active' if y == year }}" href="{{ url_for('admin_lookup_student', uid=s.id, year=y) }}">{{ y }}</a>{% endfor %}
+  </div>
+  <p class="tiny muted mb-2">Tap a month to open the day-by-day list (weekday, date and status). Tap it again, or press Close, to fold it away. Records start on the day the student was added ({{ s.created_at.strftime('%d %b %Y') }}).</p>
+
+  {% for m in months %}
+  <details class="person" id="m-{{ m.key }}">
+    <summary>
+      <div class="grow">
+        <div class="p-name">{{ m.label }}</div>
+        <div class="p-meta">{{ m.present }} present · {{ m.absent }} absent · {{ m.expected }} school days</div>
+      </div>
+      <span class="badge badge-orange">{{ m.pct }}%</span>
+      {{ icon('chevron', 'chev') }}
+    </summary>
+    <div class="p-body">
+      <div class="rows">
+        {% for d in m.days %}
+        <div class="rowitem">
+          <div class="grow">
+            <div class="title">{{ d.weekday }}</div>
+            <div class="sub">{{ d.label }}</div>
+          </div>
+          {{ status_badge(d.status) }}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="btn-row mt-2"><button class="btn btn-sm btn-ghost" type="button" data-close-details>Close {{ m.label }}</button></div>
+    </div>
+  </details>
+  {% else %}
+  <div class="empty"><b>No attendance history yet</b>This record starts on the day the student was added, and fills in as teachers mark attendance.</div>
+  {% endfor %}
+</section>
+
+{% if current_user.is_main_admin %}<a class="btn btn-ghost btn-block" href="{{ url_for('admin_user', uid=s.id) }}">Manage account</a>{% endif %}
+{% endblock %}

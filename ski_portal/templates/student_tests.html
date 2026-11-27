@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}My tests{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Student · Tests</div>
+  <h1>My tests</h1>
+  <p>Upcoming assessments and every mark recorded so far.</p>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Upcoming / awaiting marks</h2><span class="badge badge-gold">{{ upcoming|length }}</span></div>
+  <div class="rows">
+    {% for mark in upcoming %}
+    <div class="rowitem">
+      <div class="grow">
+        <div class="title">{{ mark.exam.subject }} · {{ mark.exam.title }}</div>
+        <div class="sub">{{ mark.exam.day|dmy('%A, %d %b') }} · {{ mark.exam.class_name }} · Total {{ mark.exam.total }}</div>
+      </div>
+      <span class="badge badge-gray">{{ 'Today' if mark.exam.day == today else 'Scheduled' }}</span>
+    </div>
+    {% else %}
+    <div class="empty"><div class="e-ic">{{ icon('calendar') }}</div><b>No pending tests</b>New tests appear here when your teacher schedules them.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Completed tests</h2><span class="badge badge-orange">{{ past|length }}</span></div>
+  <div class="rows">
+    {% for mark in past %}
+    <div class="rowitem">
+      <div class="grow">
+        <div class="title">{{ mark.exam.subject }} · {{ mark.exam.title }}</div>
+        <div class="sub">{{ mark.exam.day|dmy }} · Grade {{ mark.grade }}</div>
+      </div>
+      <div class="right">
+        <div class="strong">{{ mark.marks|int }}/{{ mark.exam.total }}</div>
+        <div class="tiny muted">{{ mark.pct }}%</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty">No completed tests yet.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

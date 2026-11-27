@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar, csrf %}
+{% block title %}Admins{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Main Admin only</div>
+  <h1>Admins</h1>
+  <p>Add a second admin. Second admins can add students, view fees and attendance, and mark teacher attendance. They cannot add admins or see “My Website”.</p>
+</div>
+
+<section class="card">
+  <form method="post" data-once>
+    {{ csrf() }}
+    <div class="field">
+      <label for="name">New admin's full name</label>
+      <input class="input" id="name" name="name" maxlength="100" required autocomplete="off" placeholder="Full name">
+    </div>
+    <button class="btn btn-block" type="submit">{{ icon('plus') }} Create admin &amp; show password</button>
+  </form>
+</section>
+
+{% for a in admins %}
+<details class="person">
+  <summary>
+    {{ avatar(a) }}
+    <div class="grow"><div class="p-name">{{ a.full_name }}</div><div class="p-meta">{{ a.uid }}</div></div>
+    <span class="badge {{ 'badge-gold' if a.is_main_admin else 'badge-orange' }}">{{ 'Main Admin' if a.is_main_admin else 'Second Admin' }}</span>
+    {% if not a.active %}<span class="badge badge-red">Inactive</span>{% endif %}
+    {{ icon('chevron', 'chev') }}
+  </summary>
+  <div class="p-body">
+    {% if not a.is_main_admin %}
+    <div class="credentials">
+      <div class="cred-line"><span class="k">ID</span><span class="v mono" id="uid-{{ a.id }}">{{ a.uid }}</span><button class="copy" type="button" data-copy="uid-{{ a.id }}">Copy</button></div>
+      <div class="cred-line"><span class="k">Pass</span><span class="v mono" id="pw-{{ a.id }}">{{ creds.get(a.id) or '— reset to view —' }}</span>{% if creds.get(a.id) %}<button class="copy" type="button" data-copy="pw-{{ a.id }}">Copy</button>{% endif %}</div>
+    </div>
+    <div class="btn-row">
+      <form method="post" action="{{ url_for('admin_admin_action', uid=a.id, action='reset') }}" data-confirm="Generate a new password for {{ a.full_name }}?">{{ csrf() }}<button class="btn btn-sm btn-ghost" type="submit">{{ icon('lock') }} Reset pass</button></form>
+      <form method="post" action="{{ url_for('admin_admin_action', uid=a.id, action='deactivate' if a.active else 'activate') }}">{{ csrf() }}<button class="btn btn-sm btn-ghost" type="submit">{{ 'Deactivate' if a.active else 'Activate' }}</button></form>
+      <form method="post" action="{{ url_for('admin_admin_action', uid=a.id, action='delete') }}" data-confirm="Delete {{ a.full_name }}'s admin account?">{{ csrf() }}<button class="btn btn-sm btn-ghost" type="submit">{{ icon('trash') }} Delete</button></form>
+    </div>
+    {% else %}
+    <p class="small muted">This is you. Change your password from Settings.</p>
+    {% endif %}
+  </div>
+</details>
+{% endfor %}
+{% endblock %}

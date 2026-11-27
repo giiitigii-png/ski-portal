@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}{{ code }}{% endblock %}
+{% block content %}
+<div class="card" style="margin-top:26px;text-align:center;padding:28px 18px">
+  <div class="e-ic" style="width:54px;height:54px;border-radius:16px;background:var(--orange-soft);color:var(--orange);display:inline-flex;align-items:center;justify-content:center;margin-bottom:12px">
+    {{ icon('lock') }}
+  </div>
+  <div style="font-size:34px;font-weight:800;letter-spacing:-.03em">{{ code }}</div>
+  <p class="small muted mt-2">{{ message }}</p>
+  <div class="btn-row mt-4" style="justify-content:center">
+    {% if current_user.is_authenticated %}
+    <a class="btn btn-sm" href="{{ url_for('index') }}">Back to dashboard</a>
+    <a class="btn btn-sm btn-ghost" href="{{ request.referrer or url_for('index') }}">Go back</a>
+    {% else %}
+    <a class="btn btn-sm" href="{{ url_for('login') }}">Sign in</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

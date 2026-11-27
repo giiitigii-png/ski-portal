@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar %}
+{% block title %}Students{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ url_for('teacher_classes') }}">{{ icon('back') }} My classes</a>
+<div class="page-head">
+  <div class="eyebrow">Teacher · Students</div>
+  <h1>{{ selected or 'Students' }}</h1>
+  <p>{{ students|length }} student{{ '' if students|length == 1 else 's' }} · tap a name for their progress.</p>
+  {% if selected %}
+  <div class="head-actions">
+    <a class="btn btn-sm" href="{{ url_for('teacher_attendance', class_name=selected) }}">{{ icon('calendar') }} Take attendance</a>
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('teacher_attendance_history', class_name=selected) }}">{{ icon('clock') }} History</a>
+  </div>
+  {% endif %}
+</div>
+
+<div class="class-chips mb-3">
+  {% for c in classes %}
+  <a class="chip {{ 'active' if c == selected }}" href="{{ url_for('teacher_students', class_name=c) }}">{{ c }}</a>
+  {% endfor %}
+</div>
+
+<section class="card">
+  <div class="rows">
+    {% for student in students %}
+    <a class="rowitem list-link" href="{{ url_for('teacher_student', uid=student.id) }}">
+      {{ avatar(student) }}
+      <div class="grow">
+        <div class="title">{{ student.full_name }}</div>
+        <div class="sub">{{ student.uid }}{% if student.roll_no %} · Roll {{ student.roll_no }}{% endif %} · {{ student.class_name }}</div>
+      </div>
+      {{ icon('chevron', 'chev') }}
+    </a>
+    {% else %}
+    <div class="empty"><div class="e-ic">{{ icon('users') }}</div><b>No students</b>This class has no enrolled students yet.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

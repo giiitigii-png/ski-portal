@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf, money %}
+{% block title %}Class fees{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ url_for('admin_fees') }}">{{ icon('back') }} Fee ledger</a>
+<div class="page-head">
+  <div class="eyebrow">Admin · Finance</div>
+  <h1>Class fees</h1>
+  <p>Set the monthly fee for each class from Play to Class 12.</p>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Set a class fee</h2></div>
+  <form method="post">
+    {{ csrf() }}
+    <input type="hidden" name="mode" value="class">
+    <div class="field">
+      <label for="class_name">Class</label>
+      <select class="select" id="class_name" name="class_name">
+        {% for row in rows %}<option value="{{ row.class_name }}">{{ row.class_name }} · {{ row.students }} student{{ '' if row.students == 1 else 's' }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="fee">Monthly fee (PKR)</label>
+      <input class="input" id="fee" name="fee" type="number" min="0" required placeholder="e.g. 4500">
+    </div>
+    <button class="btn btn-block" type="submit">Apply to class</button>
+    <p class="form-note">Applying a class fee updates every student currently in that class.</p>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Annual increase</h2></div>
+  <form method="post" data-confirm="Increase every student fee by this percentage?">
+    {{ csrf() }}
+    <input type="hidden" name="mode" value="global">
+    <div class="field">
+      <label for="percent">Increase by (%)</label>
+      <input class="input" id="percent" name="percent" type="number" min="1" max="100" required placeholder="e.g. 10">
+    </div>
+    <button class="btn btn-block btn-ghost" type="submit">Increase all fees</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Current class fees</h2><span class="hint">{{ rows|length }} classes</span></div>
+  <div class="rows">
+    {% for row in rows %}
+    <div class="rowitem">
+      <div class="grow">
+        <div class="title">{{ row.class_name }}</div>
+        <div class="sub">{{ row.students }} student{{ '' if row.students == 1 else 's' }}</div>
+      </div>
+      <span class="badge {{ 'badge-orange' if row.fee is not none else 'badge-gray' }}">
+        {{ money(row.fee) if row.fee is not none else 'Not set' }}
+      </span>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

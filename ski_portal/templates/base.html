@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#e8541e">
+  <meta name="description" content="SKI School Management Ecosystem — Admin, Teacher and Student portal.">
+  <title>{% block title %}{{ school_short }}{% endblock %} · {{ school }}</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+</head>
+<body>
+{% from '_macros.html' import icon, avatar, csrf %}
+{% if current_user.is_authenticated %}
+<div class="shell">
+  <header class="topbar">
+    <button class="iconbtn" id="menuBtn" type="button" aria-label="Open navigation menu" aria-controls="drawer" aria-expanded="false">
+      {{ icon('menu') }}
+    </button>
+    <a class="brand" href="{{ url_for('index') }}" aria-label="{{ school }} home">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="{{ school_short }} logo">
+      <span class="brand-txt">
+        <b>{{ school_short }} School</b>
+        <small>{{ role_title }}</small>
+      </span>
+    </a>
+    <a class="top-avatar" href="{{ url_for('settings') }}" aria-label="Profile and settings">
+      {{ avatar(current_user) }}
+    </a>
+  </header>
+
+  <div class="scrim" id="scrim"></div>
+
+  <aside class="drawer" id="drawer" aria-label="Main navigation">
+    <div class="drawer-head">
+      <div class="between">
+        {{ avatar(current_user, 'lg') }}
+        <button class="iconbtn" id="closeDrawer" type="button" aria-label="Close menu">{{ icon('x') }}</button>
+      </div>
+      <div class="who">
+        <b>{{ current_user.full_name }}</b>
+        <small>{{ current_user.uid }}{% if current_user.class_name %} · {{ current_user.class_name }}{% endif %}{% if current_user.roll_no %} · Roll {{ current_user.roll_no }}{% endif %}</small>
+      </div>
+      <span class="pill"><span class="dot"></span>{{ role_titles[current_user.role] }}</span>
+    </div>
+    <div class="drawer-scroll">
+      <div class="drawer-label">Menu</div>
+      <nav>
+        {% for item in nav %}
+        <a class="navlink {{ 'active' if item.active }}" href="{{ item.url }}" {% if item.active %}aria-current="page"{% endif %}>
+          {{ icon(item.icon) }}
+          <span>{{ item.label }}</span>
+          {% if item.badge %}<span class="badge badge-orange">{{ item.badge }}</span>{% endif %}
+        </a>
+        {% endfor %}
+      </nav>
+    </div>
+    <div class="drawer-foot">
+      <div class="drawer-label">Session</div>
+      <a class="navlink" href="{{ url_for('settings') }}">{{ icon('gear') }}<span>Profile &amp; settings</span></a>
+      <form method="post" action="{{ url_for('logout') }}">
+        {{ csrf() }}
+        <button class="navlink btnlink" type="submit">
+          {{ icon('logout') }}<span>Sign out</span>
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <main class="main">
+{% else %}
+<main class="auth-main">
+{% endif %}
+
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+    <div class="flash {{ 'error' if category == 'error' else 'info' if category == 'info' }}" role="status">
+      <span class="f-ic">{{ '!' if category == 'error' else '✓' }}</span>
+      <span>{{ message }}</span>
+    </div>
+    {% endfor %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+{% if current_user.is_authenticated %}
+</div>
+{% endif %}
+</body>
+</html>

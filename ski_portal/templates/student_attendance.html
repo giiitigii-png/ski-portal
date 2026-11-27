@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, donut %}
+{% block title %}My attendance{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Student · Attendance</div>
+  <h1>My attendance</h1>
+  <p>Your live attendance record, updated by your class teacher each day.</p>
+</div>
+
+<div class="month-chips mb-3">
+  {% for m in months %}
+  <a class="chip {{ 'active' if m.strftime('%Y-%m') == selected }}" href="{{ url_for('student_attendance', month=m.strftime('%Y-%m')) }}">{{ m.strftime('%b %Y') }}</a>
+  {% endfor %}
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>{{ label }}</h2><span class="badge badge-orange">{{ att.pct }}%</span></div>
+  <div class="donut-wrap">
+    {{ donut(att) }}
+    <div class="legend">
+      <span><i class="present"></i> Present {{ att.present }}</span>
+      <span><i class="absent"></i> Absent {{ att.absent }}</span>
+      <span class="muted">{{ att.total }} school days recorded</span>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Daily record</h2><span class="hint">{{ rows|length }} entries</span></div>
+  <div class="rows">
+    {% for row in rows %}
+    <div class="rowitem">
+      <div class="grow">
+        <div class="title">{{ row.day|dmy('%A') }}</div>
+        <div class="sub">{{ row.day|dmy }}</div>
+      </div>
+      <span class="badge {{ 'badge-green' if row.status == 'present' else 'badge-red' }}">{{ row.status|capitalize }}</span>
+    </div>
+    {% else %}
+    <div class="empty"><div class="e-ic">{{ icon('calendar') }}</div><b>No records this month</b>Attendance appears once your teacher saves the daily register.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

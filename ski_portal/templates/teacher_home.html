@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, money, status_badge %}
+{% block title %}Teacher dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Teacher portal</div>
+  <h1>Welcome, {{ current_user.greeting_name }}</h1>
+  <p>{{ today.strftime('%A, %d %B %Y') }} · Your classes and duties at a glance.</p>
+</div>
+
+<div class="grid2">
+  <a class="stat orange" href="{{ url_for('teacher_classes') }}">
+    <div class="stat-label">My classes</div>
+    <div><div class="stat-value">{{ classes|length }}</div><div class="stat-sub">{{ student_count }} students</div></div>
+  </a>
+  <a class="stat gold" href="{{ url_for('teacher_attendance') }}">
+    <div class="stat-label">Attendance today</div>
+    <div><div class="stat-value">{{ attendance_pct }}%</div><div class="stat-sub">{{ marked_today }} of {{ student_count }} marked</div></div>
+  </a>
+  <a class="stat" href="{{ url_for('teacher_salary') }}">
+    <div class="stat-label">Salary · this month</div>
+    <div><div class="stat-value" style="font-size:16px">{{ money(salary.amount if salary else current_user.fee) }}</div><div class="stat-sub">{{ salary.status|capitalize if salary else 'Pending' }}</div></div>
+  </a>
+  <a class="stat" href="{{ url_for('teacher_diary') }}">
+    <div class="stat-label">Diary entries</div>
+    <div><div class="stat-value">{{ diary_count }}</div><div class="stat-sub">Messages sent</div></div>
+  </a>
+</div>
+
+<section class="card mt-4">
+  <div class="card-head"><h2>Daily actions</h2></div>
+  <div class="btn-row">
+    <a class="btn btn-sm" href="{{ url_for('teacher_attendance') }}">{{ icon('calendar') }} Attendance</a>
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('teacher_exams') }}">{{ icon('chart') }} Marks</a>
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('teacher_diary') }}">{{ icon('book') }} Diary</a>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>My classes</h2>
+    <a class="card-link" href="{{ url_for('teacher_classes') }}">Open</a>
+  </div>
+  <div class="class-chips">
+    {% for c in classes %}
+    <a class="chip" href="{{ url_for('teacher_students', class_name=c) }}">{{ c }}</a>
+    {% else %}
+    <p class="small muted">No classes assigned. Please contact the Admin.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Salary status</h2>
+    <a class="card-link" href="{{ url_for('teacher_salary') }}">Details</a>
+  </div>
+  {% if salary %}
+  <div class="between">
+    <div>
+      <div class="strong">{{ money(salary.amount) }}</div>
+      <div class="small muted">{{ salary.label }}</div>
+    </div>
+    {{ status_badge(salary.status) }}
+  </div>
+  {% else %}
+  <p class="small muted">No salary record yet. The Admin updates salary status each month.</p>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Recent diary</h2>
+    <a class="card-link" href="{{ url_for('teacher_diary') }}">New</a>
+  </div>
+  <div class="rows">
+    {% for entry in recent_diary %}
+    <div class="rowitem">
+      <div class="grow">
+        <div class="title">{{ entry.title }}</div>
+        <div class="sub">{{ entry.kind|capitalize }} · {{ entry.class_name or (entry.student.full_name if entry.student else '—') }}</div>
+      </div>
+      <span class="tiny muted">{{ entry.created_at|dmy('%d %b') }}</span>
+    </div>
+    {% else %}
+    <div class="empty">You have not sent any diary entries yet.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Announcements</h2>
+    <a class="card-link" href="{{ url_for('notices') }}">All</a>
+  </div>
+  {% for notice in notes %}
+  <div class="rowitem">
+    <div class="grow"><div class="title">{{ notice.title }}</div><div class="sub">{{ notice.created_at|dmy }}</div></div>
+    {% if notice.priority == 'high' %}<span class="badge badge-orange">Important</span>{% endif %}
+  </div>
+  {% else %}
+  <div class="empty">No announcements.</div>
+  {% endfor %}
+</section>
+{% endblock %}

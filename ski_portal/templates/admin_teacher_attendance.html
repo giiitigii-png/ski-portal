@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar, csrf %}
+{% block title %}Teacher attendance{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Admin · Attendance</div>
+  <h1>Teacher attendance</h1>
+  <p>Pick a date, tap <b>P / A</b> for each teacher, then save.</p>
+</div>
+
+<form method="get" class="card tight">
+  <div class="att-toolbar">
+    <div class="field"><label for="day">Date</label>
+      <input class="input" id="day" name="day" type="date" value="{{ day.isoformat() }}" max="{{ today.isoformat() }}" data-autosubmit></div>
+    <noscript><button class="btn" type="submit">{{ icon('search') }}</button></noscript>
+  </div>
+</form>
+
+<section class="card">
+  <div class="card-head"><h2>{{ day|dmy('%A, %d %b %Y') }}</h2></div>
+  <div class="att-summary">
+    <span class="pill">Marked: {{ existing|length }} / {{ teachers|length }}</span>
+    <span class="pill" style="color:var(--ok)">P: <b data-present-count>{{ existing.values()|select('equalto','present')|list|length }}</b></span>
+    <span class="pill" style="color:var(--danger)">A: <b data-absent-count>{{ existing.values()|select('equalto','absent')|list|length }}</b></span>
+  </div>
+  <p class="tiny muted mb-2">{{ month_name }} to date: {{ expected }} school day{{ '' if expected == 1 else 's' }}. Each teacher's % starts again at 0 on the 1st of a new month.</p>
+
+  <form method="post" data-once>
+    {{ csrf() }}
+    <input type="hidden" name="day" value="{{ day.isoformat() }}">
+    {% for t in teachers %}
+    {% set current = existing.get(t.id, 'present') %}
+    <div class="att-row">
+      {{ avatar(t) }}
+      <div class="grow">
+        <div class="a-name">{{ t.full_name }}</div>
+        <div class="a-sub">{{ t.uid }} · {{ month_name }}: {{ summary[t.id].pct }}% ({{ summary[t.id].present }}P / {{ summary[t.id].absent }}A)</div>
+      </div>
+      <button class="att-toggle" type="button" data-status="{{ current }}" aria-pressed="{{ 'true' if current == 'present' else 'false' }}" aria-label="{{ current|capitalize }} — tap to change">
+        <input type="hidden" name="status_{{ t.id }}" value="{{ current }}">
+        <span class="pa p">P</span><span class="pa a">A</span>
+      </button>
+    </div>
+    {% else %}
+    <div class="empty"><b>No teachers yet</b>Add a teacher first (Main Admin).</div>
+    {% endfor %}
+    {% if teachers %}<div class="sticky-save"><button class="btn" type="submit">{{ icon('check') }} Save attendance</button></div>{% endif %}
+  </form>
+</section>
+{% endblock %}

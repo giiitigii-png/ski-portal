@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf %}
+{% block title %}My Website{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Main Admin only</div>
+  <h1>My Website</h1>
+  <p>Save your school website address here and open it with one tap.</p>
+</div>
+<section class="card">
+  {% if url %}
+  <a class="btn btn-block mb-3" href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ icon('globe') }} Open my website</a>
+  {% else %}<p class="small muted">No website address saved yet.</p>{% endif %}
+  <form method="post">
+    {{ csrf() }}
+    <div class="field">
+      <label for="url">Website address</label>
+      <input class="input" id="url" name="url" type="url" maxlength="300" value="{{ url }}" placeholder="https://your-school-website.com">
+    </div>
+    <button class="btn btn-block" type="submit">Save address</button>
+  </form>
+</section>
+{% endblock %}

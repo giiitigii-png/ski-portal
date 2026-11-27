@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, csrf %}
+{% block title %}Add {{ role }}{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ url_for('admin_' + ('students' if role == 'student' else 'teachers')) }}">{{ icon('back') }} Back to {{ role }}s</a>
+<div class="page-head">
+  <div class="eyebrow">Admin · New account</div>
+  <h1>Add a {{ role }}</h1>
+  <p>The system generates a unique ID and secure password automatically.</p>
+</div>
+
+<section class="card">
+  <form method="post" novalidate data-once>
+    {{ csrf() }}
+    <div class="field">
+      <label for="new_role">Account type</label>
+      <select class="select" id="new_role" name="role">
+        <option value="student" {{ 'selected' if role == 'student' }}>Student</option>
+        {% if current_user.is_main_admin %}<option value="teacher" {{ 'selected' if role == 'teacher' }}>Teacher</option>{% endif %}
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="name">Full name</label>
+      <input class="input" id="name" name="name" maxlength="100" required placeholder="Full name" autocomplete="off">
+    </div>
+
+    <div id="student_fields">
+      <div class="field">
+        <label for="class_name">Class</label>
+        <select class="select" id="class_name" name="class_name">
+          {% for c in class_options %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="fee_student">Monthly fee (optional)</label>
+        <input class="input" id="fee_student" name="fee" type="number" min="0" step="1" placeholder="Leave blank to use the class fee">
+        <div class="form-note">The admin can change this later from the student's profile.</div>
+      </div>
+    </div>
+
+    <div id="teacher_fields" hidden>
+      <div class="field">
+        <label for="salary">Monthly salary (PKR)</label>
+        <input class="input" id="salary" name="salary" type="number" min="1" step="1" placeholder="e.g. 45000">
+      </div>
+      <div class="form-note">Teachers are not tied to one class: they pick any class (Play to Class 12) from the attendance dropdown.</div>
+    </div>
+
+    <div class="infobox mb-3">
+      The new ID will use the <b>{{ 'S' if role == 'student' else 'T' }}</b> prefix
+      (e.g. <span class="mono">{{ 'SKI-S-9001' if role == 'student' else 'SKI-T-5001' }}</span>).
+      The password is shown once after saving and remains viewable from the student/teacher list.
+    </div>
+
+    <button class="btn btn-block" type="submit">{{ icon('plus') }} Create account</button>
+  </form>
+</section>
+
+<p class="tiny muted center">Only the Admin can create accounts or reset passwords. There is no self-registration.</p>
+{% endblock %}

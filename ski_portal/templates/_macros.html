@@ -1,0 +1,88 @@
+{% macro csrf() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro icon(name, cls='ic') -%}
+<svg class="{{ cls }}" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{%- if name == 'home' -%}<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+{%- elif name == 'users' -%}<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+{%- elif name == 'teacher' -%}<path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M7 9.5V15c0 1.5 2.2 3 5 3s5-1.5 5-3V9.5"/>
+{%- elif name == 'calendar' -%}<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>
+{%- elif name == 'chart' -%}<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>
+{%- elif name == 'book' -%}<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+{%- elif name == 'wallet' -%}<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M16 14h2"/>
+{%- elif name == 'cash' -%}<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>
+{%- elif name == 'bell' -%}<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>
+{%- elif name == 'gear' -%}<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.6a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1z"/>
+{%- elif name == 'menu' -%}<path d="M4 7h16M4 12h16M4 17h16"/>
+{%- elif name == 'x' -%}<path d="M6 6l12 12M18 6L6 18"/>
+{%- elif name == 'back' -%}<path d="M15 18l-6-6 6-6"/>
+{%- elif name == 'plus' -%}<path d="M12 5v14M5 12h14"/>
+{%- elif name == 'search' -%}<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+{%- elif name == 'check' -%}<path d="M20 6L9 17l-5-5"/>
+{%- elif name == 'trash' -%}<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>
+{%- elif name == 'chevron' -%}<path d="M9 6l6 6-6 6"/>
+{%- elif name == 'copy' -%}<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>
+{%- elif name == 'lock' -%}<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+{%- elif name == 'logout' -%}<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/>
+{%- elif name == 'clock' -%}<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+{%- elif name == 'star' -%}<path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8L6.6 20l1-6-4.3-4.2 6-.9z"/>
+{%- elif name == 'tag' -%}<path d="M20.6 13.6 13.6 20.6a2 2 0 0 1-2.8 0L3 12.8V3h9.8l7.8 7.8a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>
+{%- elif name == 'globe' -%}<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+{%- elif name == 'user' -%}<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>
+{%- endif -%}
+</svg>
+{%- endmacro %}
+
+{% macro avatar(user, cls='') -%}
+<span class="avatar {{ cls }}">
+  {%- if user.photo -%}
+    <img src="{{ url_for('photo', uid=user.id) }}" alt="{{ user.full_name }} profile picture">
+  {%- else -%}
+    {{ user.initial }}
+  {%- endif -%}
+</span>
+{%- endmacro %}
+
+{% macro donut(att, label='present') -%}
+<div class="donut" style="--p: {{ att.pct }}%" role="img" aria-label="{{ att.pct }} percent {{ label }}">
+  <span class="donut-label"><b>{{ att.pct }}%</b><small>{{ label }}</small></span>
+</div>
+{%- endmacro %}
+
+{% macro bars(items, empty='No data yet.') -%}
+{% if items %}
+<div class="bars">
+  {% for item in items %}
+  <div class="bar-row">
+    <div class="bar-top"><span>{{ item.subject }}</span><b>{{ item.pct }}%</b></div>
+    <div class="bar-track"><div class="bar-fill" style="width: {{ item.pct }}%"></div></div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<p class="empty small">{{ empty }}</p>
+{% endif %}
+{%- endmacro %}
+
+{% macro money(value) -%}Rs {{ '{:,}'.format((value or 0)|int) }}{%- endmacro %}
+
+{% macro status_badge(status) -%}
+{% if status == 'paid' %}<span class="badge badge-green">Paid</span>
+{% elif status == 'present' %}<span class="badge badge-green">Present</span>
+{% elif status == 'absent' %}<span class="badge badge-red">Absent</span>
+{% elif status == 'pending' %}<span class="badge badge-gold">Pending</span>
+{% elif status == 'none' %}<span class="badge badge-gray">Not marked</span>
+{% elif status == 'off' %}<span class="badge badge-gray">Weekly off</span>
+{% else %}<span class="badge badge-gray">{{ status|capitalize }}</span>{% endif %}
+{%- endmacro %}
+
+{% macro pager(page, pages, endpoint, args) -%}
+{% if pages > 1 %}
+<nav class="class-chips mt-3" aria-label="Pages">
+  {% if page > 1 %}<a class="chip" href="{{ url_for(endpoint, **dict(args, page=page - 1)) }}">&lsaquo; Prev</a>{% endif %}
+  <span class="chip active">Page {{ page }} of {{ pages }}</span>
+  {% if page < pages %}<a class="chip" href="{{ url_for(endpoint, **dict(args, page=page + 1)) }}">Next &rsaquo;</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}

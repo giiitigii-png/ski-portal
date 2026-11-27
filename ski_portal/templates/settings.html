@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar, csrf %}
+{% block title %}Settings{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">{{ role_title }}</div>
+  <h1>Profile &amp; settings</h1>
+  <p>Your account details and profile picture.</p>
+</div>
+
+<section class="card">
+  <div class="role-hero" style="margin-bottom:0">
+    {{ avatar(current_user, 'xl') }}
+    <div class="who grow">
+      <b>{{ current_user.full_name }}</b>
+      <small class="mono">{{ current_user.uid }}</small>
+      <span class="pill"><span class="dot"></span>{{ role_titles[current_user.role] }}{% if current_user.class_name %} · {{ current_user.class_name }}{% endif %}</span>
+    </div>
+  </div>
+  <div class="detail-list mt-3">
+    <div class="dl-row"><span class="k">Name</span><span class="v">{{ current_user.full_name }}</span></div>
+    <div class="dl-row"><span class="k">School ID</span><span class="v mono">{{ current_user.uid }}</span></div>
+    <div class="dl-row"><span class="k">Role</span><span class="v">{{ role_titles[current_user.role] }}</span></div>
+    {% if current_user.class_name %}<div class="dl-row"><span class="k">Class</span><span class="v">{{ current_user.class_name }}</span></div>{% endif %}
+    <div class="dl-row"><span class="k">Account status</span><span class="v {{ 'pos' if current_user.active else 'neg' }}">{{ 'Active' if current_user.active else 'Inactive' }}</span></div>
+  </div>
+  {% if current_user.role != 'admin' %}
+  <div class="infobox mt-3">Your name and password are managed by the school office. Students and teachers cannot change them here.</div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Profile picture</h2></div>
+  <form method="post" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="action" value="photo">
+    <div class="field">
+      <label for="photo">Choose a JPG or PNG</label>
+      <input id="photo" name="photo" type="file" accept="image/png,image/jpeg" required>
+      <div class="form-note">Up to 2 MB. Images are re-encoded for safety.</div>
+    </div>
+    <button class="btn btn-block" type="submit">Save picture</button>
+  </form>
+</section>
+
+{% if current_user.role == 'admin' %}
+<section class="card">
+  <div class="card-head"><h2>Admin name</h2></div>
+  <form method="post">
+    {{ csrf() }}
+    <input type="hidden" name="action" value="name">
+    <div class="field">
+      <label for="full_name">Display name</label>
+      <input class="input" id="full_name" name="full_name" maxlength="100" value="{{ current_user.full_name }}" required>
+    </div>
+    <button class="btn btn-block btn-ghost" type="submit">Save name</button>
+  </form>
+</section>
+
+<details class="section">
+  <summary>Change my admin password</summary>
+  <div class="section-body">
+    <form method="post">
+      {{ csrf() }}
+      <input type="hidden" name="action" value="password">
+      <div class="field">
+        <label for="current_password">Current password</label>
+        <input class="input" id="current_password" name="current_password" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="new_password">New password (min 8 characters)</label>
+        <input class="input" id="new_password" name="new_password" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="field">
+        <label for="confirm_password">Confirm new password</label>
+        <input class="input" id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required>
+      </div>
+      <button class="btn btn-block" type="submit">{{ icon('lock') }} Update password</button>
+    </form>
+  </div>
+</details>
+{% endif %}
+
+<section class="card">
+  <div class="card-head"><h2>Session</h2></div>
+  <form method="post" action="{{ url_for('logout') }}">
+    {{ csrf() }}
+    <button class="btn btn-danger btn-block" type="submit">{{ icon('logout') }} Sign out</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar, csrf, money, donut, bars, status_badge %}
+{% block title %}{{ u.full_name }}{% endblock %}
+{% block content %}
+<a class="backlink" href="{{ url_for('admin_' + ('students' if u.role == 'student' else 'teachers')) }}">{{ icon('back') }} Back to {{ u.role }}s</a>
+
+<div class="role-hero">
+  {{ avatar(u, 'xl') }}
+  <div class="who grow">
+    <b>{{ u.full_name }}</b>
+    <small>{{ u.class_name or (classes|join(', ') if classes else 'No class assigned') }}{% if u.roll_no %} · Roll {{ u.roll_no }}{% endif %}</small>
+    <span class="pill"><span class="dot"></span>{{ u.role|capitalize }} · {{ 'Active' if u.active else 'Inactive' }}</span>
+  </div>
+</div>
+
+<section class="card">
+  <div class="card-head"><h2>Credentials</h2><span class="badge badge-orange">Admin only</span></div>
+  <div class="credentials">
+    <div class="cred-line">
+      <span class="k">ID</span>
+      <span class="v mono" id="profile-uid">{{ u.uid }}</span>
+      <button class="copy" type="button" data-copy="profile-uid">Copy</button>
+    </div>
+    <div class="cred-line">
+      <span class="k">Pass</span>
+      <span class="v mono" id="profile-pw">{{ password or '— reset to view —' }}</span>
+      {% if password %}<button class="copy" type="button" data-copy="profile-pw">Copy</button>{% endif %}
+    </div>
+  </div>
+  <div class="btn-row">
+    <form method="post" action="{{ url_for('admin_action', uid=u.id, action='reset') }}" data-confirm="Generate a new password for {{ u.full_name }}? Their old password will stop working.">
+      {{ csrf() }}
+      <button class="btn btn-sm btn-ghost" type="submit">{{ icon('lock') }} Reset password</button>
+    </form>
+    {% if u.active %}
+    <form method="post" action="{{ url_for('admin_action', uid=u.id, action='deactivate') }}" data-confirm="Deactivate {{ u.full_name }}? They will be signed out and cannot log in.">
+      {{ csrf() }}
+      <button class="btn btn-sm btn-ghost" type="submit">Deactivate</button>
+    </form>
+    {% else %}
+    <form method="post" action="{{ url_for('admin_action', uid=u.id, action='activate') }}">
+      {{ csrf() }}
+      <button class="btn btn-sm btn-soft" type="submit">Activate account</button>
+    </form>
+    {% endif %}
+  </div>
+  <p class="tiny muted mt-2">Students and teachers cannot view or change their password. Only the Admin can reset it here.</p>
+</section>
+
+{% if u.role == 'student' %}
+<section class="card">
+  <div class="card-head">
+    <h2>Fees</h2>
+    <a class="card-link" href="{{ url_for('admin_fees') }}">Fee ledger</a>
+  </div>
+  <div class="grid3">
+    <div class="stat"><div class="stat-label">Fee</div><div class="stat-value" style="font-size:15px">{{ money(u.fee) }}</div></div>
+    <div class="stat"><div class="stat-label">Charges</div><div class="stat-value" style="font-size:15px">{{ money(u.charges) }}</div></div>
+    <div class="stat"><div class="stat-label">Paid</div><div class="stat-value" style="font-size:15px">{{ money(u.paid) }}</div></div>
+  </div>
+  <div class="between mt-3">
+    <span class="small muted">Outstanding balance</span>
+    <span class="badge {{ 'badge-green' if not u.pending else 'badge-red' }}">{{ money(u.pending) }}</span>
+  </div>
+
+  <details class="section mt-3">
+    <summary>Record a payment</summary>
+    <div class="section-body">
+      <form method="post" action="{{ url_for('admin_action', uid=u.id, action='pay') }}">
+        {{ csrf() }}
+        <div class="field">
+          <label for="pay_amount">Amount received (PKR)</label>
+          <input class="input" id="pay_amount" name="amount" type="number" min="1" max="{{ u.pending }}" required placeholder="{{ u.pending }}">
+        </div>
+        <div class="field">
+          <label for="pay_note">Note (optional)</label>
+          <input class="input" id="pay_note" name="note" maxlength="150" placeholder="Cash, bank transfer…">
+        </div>
+        <button class="btn btn-block" type="submit">Save payment</button>
+      </form>
+    </div>
+  </details>
+
+  <details class="section">
+    <summary>Add a test / other charge</summary>
+    <div class="section-body">
+      <form method="post" action="{{ url_for('admin_action', uid=u.id, action='charge') }}">
+        {{ csrf() }}
+        <div class="field">
+          <label for="charge_amount">Charge amount (PKR)</label>
+          <input class="input" id="charge_amount" name="amount" type="number" min="1" required>
+        </div>
+        <button class="btn btn-block btn-ghost" type="submit">Add charge</button>
+      </form>
+    </div>
+  </details>
+
+  {% if payments %}
+  <div class="divider"></div>
+  <div class="card-head"><h2>Payment history</h2><span class="hint">Last {{ payments|length }}</span></div>
+  <div class="rows">
+    {% for p in payments %}
+    <div class="rowitem">
+      <div class="grow"><div class="title">{{ money(p.amount) }}</div><div class="sub">{{ p.note or 'Fee payment' }}</div></div>
+      <span class="tiny muted">{{ p.paid_on|dmy }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Attendance · {{ att.label }}</h2><span class="badge badge-orange">{{ att.pct }}%</span></div>
+  <p class="small muted">{{ att.present }} present · {{ att.absent }} absent · {{ att.expected }} school days so far this month.</p>
+  {% if u.role == 'student' %}<a class="btn btn-sm btn-ghost" href="{{ url_for('admin_lookup_student', uid=u.id) }}">{{ icon('calendar') }} Full attendance &amp; fees record</a>{% endif %}
+  <details class="section mt-3">
+    <summary>Correct / mark a day</summary>
+    <div class="section-body">
+      <form method="post" action="{{ url_for('admin_action', uid=u.id, action='attendance') }}">
+        {{ csrf() }}
+        <div class="field">
+          <label for="att_day">Date</label>
+          <input class="input" id="att_day" name="day" type="date" value="{{ today.isoformat() }}" max="{{ today.isoformat() }}" required>
+        </div>
+        <div class="field">
+          <label for="att_status">Status</label>
+          <select class="select" id="att_status" name="status"><option value="present">Present</option><option value="absent">Absent</option></select>
+        </div>
+        <button class="btn btn-block" type="submit">Save attendance</button>
+      </form>
+    </div>
+  </details>
+  {% if recent_attendance %}
+  <div class="divider"></div>
+  <div class="rows">
+    {% for row in recent_attendance %}
+    <div class="rowitem">
+      <div class="grow"><div class="title">{{ row.day|dmy('%A') }}</div><div class="sub">{{ row.day|dmy }}</div></div>
+      <span class="badge {{ 'badge-green' if row.status == 'present' else 'badge-red' }}">{{ row.status|capitalize }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>Academic progress</h2><span class="hint">{{ progress|length }} subject{{ '' if progress|length == 1 else 's' }}</span></div>
+  {{ bars(progress, 'No marks entered by teachers yet.') }}
+  {% if marks %}
+  <div class="divider"></div>
+  <div class="rows">
+    {% for mark in marks %}
+    <div class="rowitem">
+      <div class="grow"><div class="title">{{ mark.exam.subject }} · {{ mark.exam.title }}</div><div class="sub">{{ mark.exam.day|dmy }} · Total {{ mark.exam.total }}</div></div>
+      <span class="badge badge-orange">{{ mark.marks|int }}/{{ mark.exam.total }}</span>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</section>
+{% else %}
+<section class="card">
+  <div class="card-head">
+    <h2>Salary · {{ salary_current.label if salary_current else 'This month' }}</h2>
+    {{ status_badge(salary_current.status if salary_current else 'pending') }}
+  </div>
+  <div class="progress-top">
+    <div>
+      <div class="big">{{ money(salary_current.amount if salary_current else u.fee) }}</div>
+      <div class="small muted">Monthly salary</div>
+    </div>
+    <span class="badge badge-gold">{{ u.uid }}</span>
+  </div>
+  <form method="post" action="{{ url_for('admin_action', uid=u.id, action='salary') }}" class="mt-3">
+    {{ csrf() }}
+    <input type="hidden" name="month" value="{{ salary_current.month if salary_current else today.strftime('%Y-%m') }}">
+    <input type="hidden" name="amount" value="{{ salary_current.amount if salary_current else u.fee }}">
+    <input type="hidden" name="status" value="{{ 'pending' if salary_current and salary_current.status == 'paid' else 'paid' }}">
+    <button class="btn btn-block {{ 'btn-ghost' if salary_current and salary_current.status == 'paid' else '' }}" type="submit">
+      {{ 'Mark current month pending' if salary_current and salary_current.status == 'paid' else 'Mark current month paid' }}
+    </button>
+  </form>
+  <div class="divider"></div>
+  <div class="rows">
+    {% for row in salary_rows %}
+    <div class="rowitem">
+      <div class="grow"><div class="title">{{ row.label }}</div><div class="sub">{{ money(row.amount) }}</div></div>
+      {{ status_badge(row.status) }}
+      <form method="post" action="{{ url_for('admin_action', uid=u.id, action='salary') }}">
+        {{ csrf() }}
+        <input type="hidden" name="month" value="{{ row.month }}">
+        <input type="hidden" name="amount" value="{{ row.amount }}">
+        <input type="hidden" name="status" value="{{ 'pending' if row.status == 'paid' else 'paid' }}">
+        <button class="btn btn-sm btn-ghost" type="submit">{{ 'Unpay' if row.status == 'paid' else 'Pay' }}</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card"><div class="card-head"><h2>Classes</h2></div><p class="small muted">Teachers are not tied to a class; they can open any class from Play to Class 12.</p></section>
+{% endif %}
+
+<details class="section">
+  <summary>Edit profile details</summary>
+  <div class="section-body">
+    <form method="post" action="{{ url_for('admin_action', uid=u.id, action='update') }}">
+      {{ csrf() }}
+      <div class="field">
+        <label for="edit_name">Full name</label>
+        <input class="input" id="edit_name" name="full_name" value="{{ u.full_name }}" maxlength="100" required>
+      </div>
+      {% if u.role == 'student' %}
+      <div class="field">
+        <label for="edit_class">Class</label>
+        <select class="select" id="edit_class" name="class_name">
+          {% for c in class_options %}<option value="{{ c }}" {{ 'selected' if u.class_name == c }}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label for="edit_fee">Monthly fee (PKR)</label>
+        <input class="input" id="edit_fee" name="fee" type="number" min="0" value="{{ u.fee }}">
+      </div>
+      {% else %}
+      <div class="field">
+        <label for="edit_salary">Monthly salary (PKR)</label>
+        <input class="input" id="edit_salary" name="salary" type="number" min="1" value="{{ u.fee }}">
+      </div>
+      {% endif %}
+      <button class="btn btn-block" type="submit">Save changes</button>
+    </form>
+  </div>
+</details>
+
+<details class="section">
+  <summary style="color:var(--danger)">Danger zone</summary>
+  <div class="section-body">
+    <div class="warnbox mb-3">
+      Deleting <b>{{ u.full_name }}</b> permanently removes their attendance, marks, fees, diary messages and login.
+      This cannot be undone.
+    </div>
+    <form method="post" action="{{ url_for('admin_action', uid=u.id, action='delete') }}" data-confirm="Permanently delete {{ u.full_name }} and all their records?">
+      {{ csrf() }}
+      <button class="btn btn-danger btn-block" type="submit">{{ icon('trash') }} Delete account</button>
+    </form>
+  </div>
+</details>
+{% endblock %}

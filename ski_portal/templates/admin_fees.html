@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar, csrf, money, pager %}
+{% block title %}Student fees{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Admin · Finance</div>
+  <h1>Student fees</h1>
+  <p>Live ledger · {{ total }} student{{ '' if total == 1 else 's' }}{{ ' (read-only)' if not current_user.is_main_admin }}.</p>
+  <div class="head-actions">
+    {% if current_user.is_main_admin %}<a class="btn btn-sm btn-ghost" href="{{ url_for('admin_class_fees') }}">{{ icon('tag') }} Class fees</a>{% endif %}
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('admin_lookup') }}">{{ icon('search') }} Student lookup</a>
+  </div>
+</div>
+
+<div class="grid2 mb-3">
+  <div class="stat orange"><div class="stat-label">Pending</div><div class="stat-value" style="font-size:18px">{{ money(total_pending) }}</div></div>
+  <div class="stat"><div class="stat-label">Collected</div><div class="stat-value" style="font-size:18px">{{ money(total_paid) }}</div></div>
+  <div class="stat"><div class="stat-label">Monthly fees</div><div class="stat-value" style="font-size:18px">{{ money(total_fee) }}</div></div>
+  <div class="stat"><div class="stat-label">Fully paid</div><div class="stat-value" style="font-size:18px">{{ paid_count }}<span class="muted" style="font-size:11px"> / {{ total }}</span></div></div>
+</div>
+
+<form class="searchbar" method="get" action="{{ url_for('admin_fees') }}">
+  <select class="select" name="class_name" aria-label="Class" data-autosubmit>
+    <option value="">All classes</option>
+    {% for c in class_options %}<option value="{{ c }}" {{ 'selected' if c == class_name }}>{{ c }}</option>{% endfor %}
+  </select>
+  <input class="input" type="search" name="q" value="{{ search }}" placeholder="Search name or ID" maxlength="50" aria-label="Search students">
+  <button class="btn btn-ghost" type="submit">{{ icon('search') }}</button>
+</form>
+
+{% for student in students %}
+<div class="card tight">
+  <div class="between">
+    <a class="rowitem list-link" href="{{ url_for('admin_user', uid=student.id) }}" style="border:0;padding:0">
+      {{ avatar(student) }}
+      <div class="grow">
+        <div class="title">{{ student.full_name }}</div>
+        <div class="sub">{{ student.class_name }}{% if student.roll_no %} · Roll {{ student.roll_no }}{% endif %} · Fee {{ money(student.fee) }}{% if student.charges %} + {{ money(student.charges) }} charges{% endif %}</div>
+      </div>
+    </a>
+    <div class="right" style="margin-left:8px">
+      <div class="strong" style="font-size:13px;color:{{ 'var(--ok)' if not student.pending else 'var(--danger)' }}">{{ money(student.pending) }}</div>
+      <div class="tiny muted">{{ 'pending' if student.pending else 'cleared' }}</div>
+    </div>
+  </div>
+  <div class="btn-row mt-2">
+    <a class="btn btn-sm btn-ghost" href="{{ url_for('admin_user', uid=student.id) }}">Open record</a>
+    {% if student.pending and current_user.is_main_admin %}
+    <form method="post" action="{{ url_for('admin_action', uid=student.id, action='paid') }}">
+      {{ csrf() }}
+      <input type="hidden" name="next" value="fees">
+      <button class="btn btn-sm btn-soft" type="submit">Mark fully paid</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card"><div class="empty"><div class="e-ic">{{ icon('wallet') }}</div><b>No students yet</b>Add a student to start tracking fees.</div></div>
+{% endfor %}
+{{ pager(page, pages, 'admin_fees', {'q': search, 'class_name': class_name}) }}
+{% endblock %}

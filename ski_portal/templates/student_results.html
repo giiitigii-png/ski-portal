@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, bars %}
+{% block title %}Results{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Student · Academics</div>
+  <h1>My results</h1>
+  <p>Subject-wise marks and your strongest subjects, updated as teachers enter tests.</p>
+</div>
+
+{% if best %}
+<section class="card accent">
+  <div class="progress-top">
+    <div>
+      <div class="tiny" style="text-transform:uppercase;letter-spacing:.08em;color:#8a5b47;font-weight:700">Top subject</div>
+      <div class="big mt-2" style="font-size:22px;font-weight:800">{{ best.subject }}</div>
+      <div class="small" style="color:#7a6256">{{ best.count }} test{{ '' if best.count == 1 else 's' }} · average {{ best.pct }}%</div>
+    </div>
+    <span class="badge badge-orange">{{ best.pct }}%</span>
+  </div>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="card-head"><h2>Subject averages</h2><span class="hint">{{ progress|length }} subjects</span></div>
+  {{ bars(progress, 'No test marks yet. Your chart appears after your first result.') }}
+  {% if weakest and weakest.pct < 60 %}
+  <div class="infobox mt-3">Focus area: <b>{{ weakest.subject }}</b> is at {{ weakest.pct }}%. Consider asking your teacher for extra practice.</div>
+  {% endif %}
+</section>
+
+<section class="card">
+  <div class="card-head"><h2>All test marks</h2><span class="hint">{{ rows|length }} results</span></div>
+  <div class="rows">
+    {% for mark in rows %}
+    <div class="rowitem">
+      <div class="grow">
+        <div class="title">{{ mark.exam.subject }} · {{ mark.exam.title }}</div>
+        <div class="sub">{{ mark.exam.day|dmy }} · {{ mark.exam.teacher.full_name if mark.exam.teacher else 'Teacher' }}</div>
+      </div>
+      <div class="right">
+        <div class="strong" style="font-size:13px">{{ mark.marks|int }}/{{ mark.exam.total }}</div>
+        <span class="badge badge-{{ 'green' if (mark.pct or 0) >= 60 else 'gold' }}">{{ mark.grade }}</span>
+      </div>
+    </div>
+    {% else %}
+    <div class="empty"><div class="e-ic">{{ icon('chart') }}</div><b>No results yet</b>Your teacher will publish marks after the next test.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

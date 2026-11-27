@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, avatar, csrf, money, pager %}
+{% block title %}People{% endblock %}
+{% block content %}
+{% set title = 'Students' if role == 'student' else 'Teachers' if role == 'teacher' else 'Students & teachers' %}
+<div class="page-head">
+  <div class="eyebrow">Admin · People</div>
+  <h1>{{ title }}</h1>
+  <p>{{ total }} {{ title|lower }} · {{ stats.students }} students in school</p>
+  <div class="head-actions">
+    <a class="btn btn-sm" href="{{ url_for('admin_user_new', role='student') }}">{{ icon('plus') }} Add student</a>
+    {% if current_user.is_main_admin %}<a class="btn btn-sm btn-ghost" href="{{ url_for('admin_user_new', role='teacher') }}">{{ icon('plus') }} Add teacher</a>{% endif %}
+  </div>
+</div>
+
+<div class="class-chips mb-3">
+  <a class="chip {{ 'active' if role == 'student' }}" href="{{ url_for('admin_students') }}">Students</a>
+  {% if current_user.is_main_admin %}<a class="chip {{ 'active' if role == 'teacher' }}" href="{{ url_for('admin_teachers') }}">Teachers</a>{% endif %}
+</div>
+
+<form class="searchbar" method="get" action="{{ url_for(endpoint) }}">
+  <input class="input" type="search" name="q" value="{{ search }}" placeholder="Search name or ID" maxlength="50" aria-label="Search people">
+  <button class="btn btn-ghost" type="submit">{{ icon('search') }}</button>
+</form>
+
+<div class="infobox mb-3">
+  Tap a person to expand their saved <b>ID</b> and <b>Pass</b>. Credentials are generated automatically and stored securely in the database.
+</div>
+
+{% for u in users %}
+<details class="person">
+  <summary>
+    {{ avatar(u) }}
+    <div class="grow">
+      <div class="p-name">{{ u.full_name }}</div>
+      <div class="p-meta">
+        {{ u.uid }}
+        {% if u.role == 'student' and u.class_name %} · {{ u.class_name }}{% if u.roll_no %} · Roll {{ u.roll_no }}{% endif %}
+        {% elif u.role == 'teacher' %} · all classes{% endif %}
+      </div>
+    </div>
+    <span class="badge {{ 'badge-orange' if u.role == 'student' else 'badge-gold' }}">{{ u.role|capitalize }}</span>
+    {% if not u.active %}<span class="badge badge-red">Inactive</span>{% endif %}
+    {{ icon('chevron', 'chev') }}
+  </summary>
+  <div class="p-body">
+    <div class="credentials">
+      <div class="cred-line">
+        <span class="k">ID</span>
+        <span class="v mono" id="uid-{{ u.id }}">{{ u.uid }}</span>
+        <button class="copy" type="button" data-copy="uid-{{ u.id }}" aria-label="Copy ID for {{ u.full_name }}">Copy</button>
+      </div>
+      <div class="cred-line">
+        <span class="k">Pass</span>
+        <span class="v mono" id="pw-{{ u.id }}">{{ creds.get(u.id) or '— reset to view —' }}</span>
+        {% if creds.get(u.id) %}<button class="copy" type="button" data-copy="pw-{{ u.id }}" aria-label="Copy password for {{ u.full_name }}">Copy</button>{% endif %}
+      </div>
+    </div>
+
+    <div class="kv">
+      {% if u.role == 'student' %}
+      <div><dt>Monthly fee</dt><dd>{{ money(u.fee) }}</dd></div>
+      <div><dt>Pending</dt><dd class="{{ 'neg' if u.pending else 'pos' }}">{{ money(u.pending) }}</dd></div>
+      <div><dt>Paid</dt><dd>{{ money(u.paid) }}</dd></div>
+      <div><dt>Class</dt><dd>{{ u.class_name or '—' }}</dd></div>
+      {% else %}
+      <div><dt>Salary</dt><dd>{{ money(u.fee) }}</dd></div>
+      <div><dt>Classes</dt><dd>All (Play–Class 12)</dd></div>
+      <div><dt>Status</dt><dd class="{{ 'pos' if u.active else 'neg' }}">{{ 'Active' if u.active else 'Inactive' }}</dd></div>
+      <div><dt>Joined</dt><dd>{{ u.created_at|dmy('%d %b %y') }}</dd></div>
+      {% endif %}
+    </div>
+
+    <div class="btn-row">
+      <a class="btn btn-sm" href="{{ url_for('admin_user', uid=u.id) }}">Open profile</a>
+      {% if current_user.is_main_admin %}<form method="post" action="{{ url_for('admin_action', uid=u.id, action='reset') }}" data-confirm="Generate a new password for {{ u.full_name }}?">
+        {{ csrf() }}<input type="hidden" name="next" value="users">
+        <button class="btn btn-sm btn-ghost" type="submit">{{ icon('lock') }} Reset pass</button>
+      </form>{% endif %}
+    </div>
+  </div>
+</details>
+{% else %}
+<div class="card">
+  <div class="empty">
+    <div class="e-ic">{{ icon('users') }}</div>
+    <b>No people found</b>
+    {% if search %}Try a different name or ID, or clear the search.{% else %}Add your first student or teacher to generate credentials.{% endif %}
+  </div>
+</div>
+{% endfor %}
+{{ pager(page, pages, endpoint, {'q': search}) }}
+{% endblock %}

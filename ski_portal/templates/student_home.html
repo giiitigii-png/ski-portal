@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon, money, donut, bars %}
+{% block title %}Student dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Student portal</div>
+  <h1>Hello, {{ current_user.greeting_name }}</h1>
+  <p>{{ current_user.class_name }}{% if current_user.roll_no %} · Roll {{ current_user.roll_no }}{% endif %} · {{ today.strftime('%A, %d %B %Y') }}</p>
+</div>
+
+<div class="grid2">
+  <a class="stat orange" href="{{ url_for('student_attendance') }}">
+    <div class="stat-label">Attendance</div>
+    <div><div class="stat-value">{{ att.pct }}%</div><div class="stat-sub">{{ att.present }} of {{ att.total }} days</div></div>
+  </a>
+  <a class="stat gold" href="{{ url_for('student_fees') }}">
+    <div class="stat-label">Fees pending</div>
+    <div><div class="stat-value" style="font-size:17px">{{ money(current_user.pending) }}</div><div class="stat-sub">{{ 'All clear' if not current_user.pending else 'Ask the office' }}</div></div>
+  </a>
+  <a class="stat" href="{{ url_for('student_tests') }}">
+    <div class="stat-label">Tests awaiting marks</div>
+    <div><div class="stat-value">{{ upcoming|length }}</div><div class="stat-sub">Upcoming &amp; pending</div></div>
+  </a>
+  <a class="stat" href="{{ url_for('student_results') }}">
+    <div class="stat-label">Top subject</div>
+    <div><div class="stat-value" style="font-size:14px">{{ top[0].subject if top else '—' }}</div><div class="stat-sub">{{ top[0].pct ~ '%' if top else 'No marks yet' }}</div></div>
+  </a>
+</div>
+
+<section class="card mt-4">
+  <div class="card-head">
+    <h2>Attendance · {{ att.label }}</h2>
+    <a class="card-link" href="{{ url_for('student_attendance') }}">Details</a>
+  </div>
+  <div class="donut-wrap">
+    {{ donut(att) }}
+    <div class="legend">
+      <span><i class="present"></i> Present {{ att.present }}</span>
+      <span><i class="absent"></i> Absent {{ att.absent }}</span>
+      <span class="muted">{{ att.total }} school days recorded</span>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Subject progress</h2>
+    <a class="card-link" href="{{ url_for('student_results') }}">Results</a>
+  </div>
+  {{ bars(top, 'Your chart appears after your first test marks are entered.') }}
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Latest results</h2>
+    <a class="card-link" href="{{ url_for('student_results') }}">All</a>
+  </div>
+  <div class="rows">
+    {% for mark in results %}
+    <div class="rowitem">
+      <div class="grow">
+        <div class="title">{{ mark.exam.subject }} · {{ mark.exam.title }}</div>
+        <div class="sub">{{ mark.exam.day|dmy }} · {{ mark.exam.total }} total</div>
+      </div>
+      <span class="badge badge-orange">{{ mark.marks|int }}/{{ mark.exam.total }}</span>
+    </div>
+    {% else %}
+    <div class="empty">No results published yet.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Diary &amp; homework</h2>
+    <a class="card-link" href="{{ url_for('student_diary') }}">Open</a>
+  </div>
+  <div class="rows">
+    {% for entry in diary %}
+    <a class="rowitem list-link" href="{{ url_for('student_diary') }}">
+      <div class="grow">
+        <div class="title">{{ entry.title }}</div>
+        <div class="sub">{{ entry.kind|capitalize }} · {{ entry.author.full_name if entry.author else 'Teacher' }} · {{ entry.created_at|dmy }}</div>
+      </div>
+      {{ icon('chevron', 'chev') }}
+    </a>
+    {% else %}
+    <div class="empty">No diary entries yet.</div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div class="card-head">
+    <h2>Announcements</h2>
+    <a class="card-link" href="{{ url_for('notices') }}">All</a>
+  </div>
+  <div class="rows">
+    {% for notice in notes %}
+    <div class="rowitem">
+      <div class="grow"><div class="title">{{ notice.title }}</div><div class="sub">{{ notice.created_at|dmy }}</div></div>
+      {% if notice.priority == 'high' %}<span class="badge badge-orange">Important</span>{% endif %}
+    </div>
+    {% else %}
+    <div class="empty">No announcements.</div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

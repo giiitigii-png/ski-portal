@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import icon %}
+{% block title %}Diary & homework{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div class="eyebrow">Student · Diary</div>
+  <h1>Diary &amp; homework</h1>
+  <p>Daily notes, homework and personal messages from your teachers.</p>
+</div>
+
+{% for entry in rows %}
+<article class="diary-card">
+  <div class="d-top">
+    <span class="badge badge-{{ 'orange' if entry.kind == 'homework' else 'gold' if entry.kind == 'diary' else 'green' }}">{{ entry.kind|capitalize }}</span>
+    <h3>{{ entry.title }}</h3>
+  </div>
+  <p>{{ entry.body }}</p>
+  <div class="d-meta">
+    <span>{{ entry.author.full_name if entry.author else 'Teacher' }}{% if entry.user_id %} · personal message{% endif %}</span>
+    <span>{{ entry.created_at|dt }}</span>
+  </div>
+</article>
+{% else %}
+<div class="card"><div class="empty"><div class="e-ic">{{ icon('book') }}</div><b>No diary entries</b>Your teacher's daily notes and homework will appear here.</div></div>
+{% endfor %}
+{% endblock %}
